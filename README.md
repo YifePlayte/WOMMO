@@ -4,18 +4,6 @@
 
 ---
 
-### Build
-
-```bash
-git clone --recurse-submodules git@github.com:YifePlayte/WOMMO.git
-# 或已有克隆：
-git submodule update --init --recursive
-```
-
-`native-hook-kit` submodule 内包含固定版本的 LSPlt AAR，构建不需要额外下载 LSPlt 或部署 sibling 目录。
-
----
-
 [![翻译状态](https://hosted.weblate.org/widget/wommo/svg-badge.svg)](https://hosted.weblate.org/engage/wommo/)
 
 ---
@@ -25,9 +13,9 @@ git submodule update --init --recursive
 #### 系统框架
 
 - 允许所有应用使用强制深色模式
-- 使用原生打开方式界面
 - 使用原生截屏
 - 禁用高媒体音量安全警告
+- 禁用 SmartDns
 
 #### 系统界面
 
@@ -41,8 +29,11 @@ git submodule update --init --recursive
 - 使用原生复制悬浮窗
 - 隐藏手机信号图标
 - 隐藏蓝牙图标
+- 显示蓝牙耳机电量图标
 - 禁用手势记录
 - 隐藏手势提示线
+- 快捷磁贴长按回退替换
+- 显示超级岛上的黑色单色图标
 
 #### 系统桌面
 
@@ -51,13 +42,16 @@ git submodule update --init --recursive
 - 允许将非 MIUI 小部件移至智能助理（负一屏）
 - 在安卓小部件中显示 MIUI 小部件
 - 为所有小部件添加启动动画
+- 恢复返回桌面动画的图标偏移
 - 伪装为非默认图标
 - 伪装为非不可用图标
 - 启用模糊
 - 启用完美图标
+- 关闭图标高光
 - 隐藏横屏时的手势提示线
 - 图标标题大小
 - 解锁桌面图标布局限制
+- 在 4x7 布局下保留胶囊搜索
 - 强制桌面识别浅色壁纸
 
 #### 手机管家/平板管家
@@ -67,11 +61,17 @@ git submodule update --init --recursive
 - 向应用详情页添加“默认打开”入口
 - 移除应用信息举报按钮
 - 跳过倒计时
-- 移除adb安装拦截弹窗
+- 移除 adb 安装拦截弹窗
 - 防止禁用开发者模式
 - 移除游戏模式 Toast
 - 禁用网络助手套餐查询下线信息
 - 强制支持晕车缓解
+
+#### 系统安全组件
+
+- 拦截应用清单上传
+- 拦截设备状态上报
+- 拦截云端指令
 
 #### 通讯录与拨号
 
@@ -80,7 +80,7 @@ git submodule update --init --recursive
 #### 屏幕录制
 
 - 强制启用原生录音支持
-- 修改码率与帧数范围
+- 修改码率与帧率范围
 
 #### 应用包管理组件
 
@@ -111,6 +111,10 @@ git submodule update --init --recursive
 - 启用唤醒高级动画
 - 将蓝牙语音缓存移入应用数据目录
 
+#### 智能助理（负一屏）
+
+- 翻页时不绘制堆叠小部件背景
+
 #### 传送门
 
 - 修改传送门使用的浏览器
@@ -131,6 +135,10 @@ git submodule update --init --recursive
 
 - 强制认证成功
 
+#### 应用商店
+
+- 禁用营销图标
+
 #### Google Play 服务
 
 - 对快速分享伪装 WLAN 热点未开启
@@ -140,7 +148,9 @@ git submodule update --init --recursive
 - 强制所有应用支持流转（投屏，MIUI+ Beta 版）
 - 为非 MIUI 小部件提供曝光刷新
 - 显示通知重要程度
-- 移除自适应图标边界线（所有已勾选的作用域）
+- 禁用外置显示器显示模式切换
+- 允许更多应用使用 AI 录音纪要
+- 阻止手柄摇杆输入进入触摸流程
 
 ---
 
