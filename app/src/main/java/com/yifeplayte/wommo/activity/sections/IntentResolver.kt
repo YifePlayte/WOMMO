@@ -29,6 +29,11 @@ fun LazyListScope.intentResolver() {
                     titleId = R.string.use_aosp_share_sheet,
                     summaryId = R.string.use_aosp_share_sheet_tips,
                 )
+                SPSwitch(
+                    key = "use_theme_icons_in_share_sheet",
+                    titleId = R.string.use_theme_icons_in_share_sheet,
+                    summaryId = R.string.use_theme_icons_in_share_sheet_tips,
+                )
             }
         }
     }
