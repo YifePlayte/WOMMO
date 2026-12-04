@@ -142,6 +142,8 @@
     <string name="use_aosp_share_sheet_tips">Не работает, если MiShare включен\nС LSPosed 1.9.2-it (7284) или новее также включается страница AOSP «Открыть с помощью»</string>
     <string name="use_theme_icons_in_share_sheet">Использовать значки темы в листе обмена</string>
     <string name="use_theme_icons_in_share_sheet_tips">Лист обмена AOSP и страница «Открыть с помощью» читают исходный значок APK, поэтому значки темы не применяются</string>
+    <string name="honor_display_activity_icon">Учитывать DISPLAY_ACTIVITY_ICON</string>
+    <string name="honor_display_activity_icon_tips">Показывать значок Activity, если он объявляет com.android.intentresolver.DISPLAY_ACTIVITY_ICON</string>
     <string name="voice_assist">Mi Ai</string>
     <string name="warning">Предупреждение</string>
     <string name="wave_charge">Включить анимацию волновой зарядки</string>

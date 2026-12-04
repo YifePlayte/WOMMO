@@ -169,6 +169,8 @@
     <string name="use_aosp_share_sheet_tips">Won\'t work if MiShare is enabled\nWith LSPosed 1.9.2-it (7284) or newer version, AOSP \"Open with\" page will also be enabled</string>
     <string name="use_theme_icons_in_share_sheet">Use theme icons in share sheet</string>
     <string name="use_theme_icons_in_share_sheet_tips">AOSP share sheet and \"Open with\" page read the raw APK icon, so themed icons are not applied</string>
+    <string name="honor_display_activity_icon">Honor DISPLAY_ACTIVITY_ICON</string>
+    <string name="honor_display_activity_icon_tips">Show the activity icon when the activity declares com.android.intentresolver.DISPLAY_ACTIVITY_ICON</string>
     <string name="voice_assist">Mi Ai</string>
     <string name="warning">Warning</string>
     <string name="wave_charge">Enable wave charge animation</string>

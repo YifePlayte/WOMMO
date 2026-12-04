@@ -34,6 +34,11 @@ fun LazyListScope.intentResolver() {
                     titleId = R.string.use_theme_icons_in_share_sheet,
                     summaryId = R.string.use_theme_icons_in_share_sheet_tips,
                 )
+                SPSwitch(
+                    key = "honor_display_activity_icon",
+                    titleId = R.string.honor_display_activity_icon,
+                    summaryId = R.string.honor_display_activity_icon_tips,
+                )
             }
         }
     }
