@@ -50,30 +50,35 @@ object HonorDisplayActivityIcon : BaseHook() {
         }.apply { isAccessible = true }
         val methodProviderGet = fieldIconFactoryProvider.type.getMethod("get")
 
+        // Skip the original call entirely when the activity icon wins: letting it
+        // run would rasterise the app icon first and throw the bitmap away.
         clazzGetter.findMethod {
             name("getIconBitmap")
             paramCount(1)
         }.createHook {
-            after { param ->
-                if (param.hasThrowable) return@after
+            before { param ->
                 val getter = param.thisObject
                 val activityInfo = fieldActivityInfo.get(getter) as? ActivityInfo
-                    ?: return@after
-                if (activityInfo.icon == 0) return@after
+                    ?: return@before
+                if (activityInfo.icon == 0) return@before
                 if (activityInfo.metaData?.getBoolean(stringDisplayActivityIcon, false) != true) {
-                    return@after
+                    return@before
                 }
                 val packageManager = fieldPackageManager.get(getter) as? PackageManager
-                    ?: return@after
+                    ?: return@before
                 val appInfo = fieldAppInfo.get(getter) as? ApplicationInfo
-                    ?: return@after
+                    ?: return@before
                 // Resolve through the stub so the icon also passes the theme
                 // engine, same as the HyperOS chooser path.
-                val drawable = methodGetActivityBadgedIcon.invoke(
-                    stub, packageManager, activityInfo, appInfo
-                ) as? Drawable ?: return@after
-                val provider = fieldIconFactoryProvider.get(getter) ?: return@after
-                val iconFactory = methodProviderGet.invoke(provider) ?: return@after
+                val drawable = runCatching {
+                    methodGetActivityBadgedIcon.invoke(
+                        stub, packageManager, activityInfo, appInfo
+                    ) as? Drawable
+                }.getOrNull() ?: return@before
+                val provider = fieldIconFactoryProvider.get(getter) ?: return@before
+                val iconFactory = runCatching {
+                    methodProviderGet.invoke(provider)
+                }.getOrNull() ?: return@before
                 try {
                     param.result = methodCreateUserBadgedIconBitmap.invoke(
                         iconFactory, drawable, param.args[0]

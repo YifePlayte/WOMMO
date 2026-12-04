@@ -1,8 +1,5 @@
 package com.yifeplayte.wommo.hook.hooks.singlepackage.intentresolver
 
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageItemInfo
-import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
 import io.github.lingqiqi5211.ezhooktool.core.loadClass
@@ -22,22 +19,22 @@ object UseThemeIconsInShareSheet : BaseHook() {
             paramCount(3)
         }
 
+        // The stub returns its own argument on the AOSP path and the themed icon
+        // on the HyperOS path, so resolving through the 3-arg overload covers
+        // both. Replacing instead of fixing up the result keeps the caller's
+        // single createUserBadgedIconBitmap call as the only rasterisation.
         clazzStubImpl.findMethod {
             name("getBadgedIcon")
             paramCount(4)
         }.createHook {
-            after { param ->
-                val drawable = param.args[0] as? Drawable ?: return@after
-                // The stub returns its own argument on the AOSP path; the HyperOS
-                // path already resolves the icon through the theme engine.
-                if (param.result !== drawable) return@after
-                val packageManager = param.args[1] as? PackageManager ?: return@after
-                val itemInfo = param.args[2] as? PackageItemInfo ?: return@after
-                val appInfo = param.args[3] as? ApplicationInfo ?: return@after
-                if (itemInfo !== appInfo) return@after
-                param.result = methodGetBadgedIcon.invoke(
-                    param.thisObject, packageManager, itemInfo, appInfo
-                ) as? Drawable ?: return@after
+            replace { param ->
+                val raw = param.args[0] as? Drawable
+                runCatching {
+                    methodGetBadgedIcon.invoke(
+                        param.thisObject,
+                        param.args[1], param.args[2], param.args[3]
+                    ) as? Drawable
+                }.getOrNull() ?: raw
             }
         }
     }
