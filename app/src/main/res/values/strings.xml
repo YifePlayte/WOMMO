@@ -103,6 +103,8 @@
     <string name="icon_label_marquee">Icon label marquee</string>
     <string name="icon_label_size">Icon label font size</string>
     <string name="intent_resolver">IntentResolver</string>
+    <string name="island_monochrome_icon_tint">Show black monochrome icons on the island</string>
+    <string name="island_monochrome_icon_tint_tips">Turns dark monochrome icons white on the black island background; colored icons are kept as is</string>
     <string name="joystick_touch_guard">Keep gamepad stick input out of the touch pipeline</string>
     <string name="joystick_touch_guard_tips">Launcher, Weather, Gallery</string>
     <string name="lockscreen_charging_info">Display charging power on lock screen</string>

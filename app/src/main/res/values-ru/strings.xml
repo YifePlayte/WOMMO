@@ -89,6 +89,8 @@
     <string name="icon_label_marquee">Бегущая строка для подписи иконки</string>
     <string name="icon_label_size">Размер шрифта подписи иконки</string>
     <string name="intent_resolver">IntentResolver</string>
+    <string name="island_monochrome_icon_tint">Показывать чёрные одноцветные значки на острове</string>
+    <string name="island_monochrome_icon_tint_tips">Делает тёмные одноцветные значки белыми на чёрном фоне острова; цветные значки остаются без изменений</string>
     <string name="lockscreen_charging_info">Показывать мощность зарядки на экране блокировки</string>
     <string name="lockscreen_charging_info_not_supported">Устройство не поддерживается</string>
     <string name="miui_home">Лаунчер</string>

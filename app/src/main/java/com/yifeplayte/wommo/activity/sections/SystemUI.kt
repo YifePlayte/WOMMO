@@ -80,6 +80,11 @@ fun LazyListScope.systemUI() {
                 titleId = R.string.qs_tile_long_press_fallback_override,
                 summaryId = R.string.qs_tile_long_press_fallback_override_tips,
             )
+            SPSwitch(
+                key = "island_monochrome_icon_tint",
+                titleId = R.string.island_monochrome_icon_tint,
+                summaryId = R.string.island_monochrome_icon_tint_tips,
+            )
         }
     }
 }
