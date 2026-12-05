@@ -1,12 +1,12 @@
 package com.yifeplayte.wommo.hook.hooks.singlepackage.intentresolver
 
+import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.UserHandle
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
-import io.github.lingqiqi5211.ezhooktool.core.getStaticFieldOrNullAs
 import io.github.lingqiqi5211.ezhooktool.core.loadClass
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import com.yifeplayte.wommo.hook.hooks.BaseHook
@@ -21,12 +21,6 @@ object HonorDisplayActivityIcon : BaseHook() {
         "com.android.intentresolver.DISPLAY_ACTIVITY_ICON"
 
     override fun hook() {
-        val clazzStub = loadClass("com.android.intentresolver.TargetPresentationGetterStub")
-        val stub = clazzStub.getStaticFieldOrNullAs<Any>("sInstance") ?: return
-        val methodGetActivityBadgedIcon = clazzStub.findMethod {
-            name("getBadgedIcon")
-            paramCount(3)
-        }
         val clazzSimpleIconFactory = loadClass("com.android.intentresolver.SimpleIconFactory")
         val methodCreateUserBadgedIconBitmap = clazzSimpleIconFactory.getMethod(
             "createUserBadgedIconBitmap", Drawable::class.java, UserHandle::class.java
@@ -60,21 +54,33 @@ object HonorDisplayActivityIcon : BaseHook() {
                 val getter = param.thisObject
                 val activityInfo = fieldActivityInfo.get(getter) as? ActivityInfo
                     ?: return@before
-                if (activityInfo.icon == 0) return@before
-                if (activityInfo.metaData?.getBoolean(stringDisplayActivityIcon, false) != true) {
-                    return@before
-                }
-                val packageManager = fieldPackageManager.get(getter) as? PackageManager
-                    ?: return@before
                 val appInfo = fieldAppInfo.get(getter) as? ApplicationInfo
                     ?: return@before
-                // Resolve through the stub so the icon also passes the theme
-                // engine, same as the HyperOS chooser path.
-                val drawable = runCatching {
-                    methodGetActivityBadgedIcon.invoke(
-                        stub, packageManager, activityInfo, appInfo
-                    ) as? Drawable
+                // No icon of its own means there is nothing to prefer over the app icon.
+                if (activityInfo.icon == 0 || activityInfo.icon == appInfo.icon) return@before
+                val packageManager = fieldPackageManager.get(getter) as? PackageManager
+                    ?: return@before
+                // ResolverListController drops GET_META_DATA (mShouldGetActivityMetadata is
+                // false), so activityInfo.metaData is always null here and MIUI's own
+                // shouldDisplayActivityIcon never matches either. Ask for the component
+                // explicitly instead; only entries with their own icon reach this point.
+                val declared = runCatching {
+                    packageManager.getActivityInfo(
+                        ComponentName(activityInfo.packageName, activityInfo.name),
+                        PackageManager.GET_META_DATA
+                    )
                 }.getOrNull() ?: return@before
+                if (declared.metaData?.getBoolean(stringDisplayActivityIcon, false) != true) {
+                    return@before
+                }
+
+                // loadIcon is the same ActivityInfo.loadIcon -> loadItemIcon ->
+                // loadUnbadgedItemIcon chain the resolver uses for apps holding
+                // SUBSTITUTE_SHARE_TARGET_APP_NAME_AND_ICON, so the theme engine
+                // answers with the activity's own themed icon.
+                val drawable = runCatching { declared.loadIcon(packageManager) }.getOrNull()
+                    ?: return@before
+
                 val provider = fieldIconFactoryProvider.get(getter) ?: return@before
                 val iconFactory = runCatching {
                     methodProviderGet.invoke(provider)
