@@ -93,6 +93,8 @@
     <string name="intent_resolver">IntentResolver</string>
     <string name="island_monochrome_icon_tint">Показывать чёрные одноцветные значки на острове</string>
     <string name="island_monochrome_icon_tint_tips">Делает тёмные одноцветные значки белыми на чёрном фоне острова; цветные значки остаются без изменений</string>
+    <string name="landscape_device_center_right_panel">Переместить центр устройств Fusion на правую панель в альбомном режиме</string>
+    <string name="landscape_device_control_right_panel">Переместить Mi Home на правую панель в альбомном режиме</string>
     <string name="lockscreen_charging_info">Показывать мощность зарядки на экране блокировки</string>
     <string name="lockscreen_charging_info_not_supported">Устройство не поддерживается</string>
     <string name="miui_home">Лаунчер</string>

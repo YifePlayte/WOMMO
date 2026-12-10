@@ -108,6 +108,8 @@
     <string name="island_monochrome_icon_tint_tips">在纯黑的岛背景上把深色单色图标反白，彩色图标保持原样</string>
     <string name="joystick_touch_guard">阻止手柄摇杆输入进入触摸流程</string>
     <string name="joystick_touch_guard_tips">系统桌面，天气，相册</string>
+    <string name="landscape_device_center_right_panel">横屏时将融合设备中心放到右侧面板</string>
+    <string name="landscape_device_control_right_panel">横屏时将米家放到右侧面板</string>
     <string name="lockscreen_charging_info">锁屏显示充电功率</string>
     <string name="lockscreen_charging_info_not_supported">暂不支持此设备</string>
     <string name="miui_home">系统桌面</string>

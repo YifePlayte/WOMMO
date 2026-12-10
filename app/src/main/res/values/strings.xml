@@ -109,6 +109,8 @@
     <string name="island_monochrome_icon_tint_tips">Turns dark monochrome icons white on the black island background; colored icons are kept as is</string>
     <string name="joystick_touch_guard">Keep gamepad stick input out of the touch pipeline</string>
     <string name="joystick_touch_guard_tips">Launcher, Weather, Gallery</string>
+    <string name="landscape_device_center_right_panel">Move Fusion device center to the right panel in landscape</string>
+    <string name="landscape_device_control_right_panel">Move Mi Home to the right panel in landscape</string>
     <string name="lockscreen_charging_info">Display charging power on lock screen</string>
     <string name="lockscreen_charging_info_not_supported">Device currently unsupported</string>
     <string name="miui_home">Launcher</string>
