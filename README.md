@@ -77,6 +77,10 @@
 
 - 禁用营业厅套餐查询下线信息
 
+#### 短信
+
+- 自动复制验证码到剪贴板
+
 #### 屏幕录制
 
 - 强制启用原生录音支持
@@ -184,6 +188,8 @@
 
 [YifePlayte/WaveCharge](https://github.com/YifePlayte/WaveCharge)
 
+[YunZiA/HyperStar](https://github.com/YunZiA/HyperStar)
+
 ##### MIT License
 
 [Haocen2004/PortalHook](https://github.com/Haocen2004/PortalHook)
@@ -192,7 +198,7 @@
 
 [chsbuffer/MIUIQOL](https://github.com/chsbuffer/MIUIQOL)
 
-[xiaowine/WineUI](https://github.com/xiaowine/WineUI)
+~~[xiaowine/WineUI](https://github.com/xiaowine/WineUI)~~
 
 ---
 

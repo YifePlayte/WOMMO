@@ -15,6 +15,8 @@
     <string name="app_link_open_always">Allow app to open supported links</string>
     <string name="app_link_open_never">Don\'t allow app to open links</string>
     <string name="app_name" translatable="false">WOMMO</string>
+    <string name="auto_copy_verification_code">Auto-copy verification codes</string>
+    <string name="auto_copy_verification_code_tips">Copy the code to the clipboard when a verification SMS notification is posted</string>
     <string name="back">Back</string>
     <string name="barrage">Bullet Screen Notification</string>
     <string name="barrage_length">Max bullet screen notification length</string>
@@ -110,6 +112,7 @@
     <string name="lockscreen_charging_info">Display charging power on lock screen</string>
     <string name="lockscreen_charging_info_not_supported">Device currently unsupported</string>
     <string name="miui_home">Launcher</string>
+    <string name="mms">Messages</string>
     <string name="module_status_active">Activated</string>
     <string name="module_status_active_desc">WOMMO is working</string>
     <string name="module_status_inactive">Not Activated</string>

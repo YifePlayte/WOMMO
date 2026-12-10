@@ -1,6 +1,7 @@
 system
 com.android.contacts
 com.android.intentresolver
+com.android.mms
 com.android.providers.downloads
 com.android.settings
 com.android.systemui

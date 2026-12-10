@@ -14,6 +14,8 @@
     <string name="aosp_app_manager">原生应用管理</string>
     <string name="app_link_open_always">允许应用打开支持的链接</string>
     <string name="app_link_open_never">不允许应用打开链接</string>
+    <string name="auto_copy_verification_code">自动复制验证码</string>
+    <string name="auto_copy_verification_code_tips">收到验证码短信并生成通知时，自动将验证码写入剪贴板</string>
     <string name="back">返回</string>
     <string name="barrage">弹幕通知</string>
     <string name="barrage_length">最大弹幕长度</string>
@@ -109,6 +111,7 @@
     <string name="lockscreen_charging_info">锁屏显示充电功率</string>
     <string name="lockscreen_charging_info_not_supported">暂不支持此设备</string>
     <string name="miui_home">系统桌面</string>
+    <string name="mms">短信</string>
     <string name="module_status_active">已激活</string>
     <string name="module_status_active_desc">WOMMO 正在运行</string>
     <string name="module_status_inactive">未激活</string>
