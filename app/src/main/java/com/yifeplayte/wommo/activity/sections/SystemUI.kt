@@ -48,14 +48,6 @@ fun LazyListScope.systemUI() {
                 titleId = R.string.unlock_control_center_style,
             )
             SPSwitch(
-                key = "landscape_device_control_right_panel",
-                titleId = R.string.landscape_device_control_right_panel,
-            )
-            SPSwitch(
-                key = "landscape_device_center_right_panel",
-                titleId = R.string.landscape_device_center_right_panel,
-            )
-            SPSwitch(
                 key = "restore_hidden_custom_media_action",
                 titleId = R.string.restore_hidden_custom_media_action,
             )
@@ -92,6 +84,14 @@ fun LazyListScope.systemUI() {
                 key = "island_monochrome_icon_tint",
                 titleId = R.string.island_monochrome_icon_tint,
                 summaryId = R.string.island_monochrome_icon_tint_tips,
+            )
+            SPSwitch(
+                key = "landscape_device_control_right_panel",
+                titleId = R.string.landscape_device_control_right_panel,
+            )
+            SPSwitch(
+                key = "landscape_device_center_right_panel",
+                titleId = R.string.landscape_device_center_right_panel,
             )
         }
     }

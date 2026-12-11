@@ -113,7 +113,8 @@ name (`utils/Object.kt`).
    `.createHook { before { it.args[...] = ... } / after { ... } }`,
    `returnConstant(...)`.
 4. Add a UI switch/slider in the matching `activity/sections/*.kt` with the
-   same key (`SPSwitch`/`SPSlider`) and a string resource in `res/values`.
+   same key (`SPSwitch`/`SPSlider`) and a string resource in `res/values`;
+   append it last in its card.
 5. When reimplementing an existing feature (for example on a new launcher
    generation), reuse the existing key so the same switch keeps working.
 
@@ -485,6 +486,8 @@ Keep the previous known-good MiuiHome APK on hand before every native test.
   short attribution comment instead of a foreign license identifier.
 - Do not add comments to code unless they explain a non-obvious contract
   (for example why a fingerprint is shaped the way it is).
+- Settings UI order: unless asked otherwise, a new switch goes last in the card
+  that owns it; never insert it in the middle of an existing card.
 
 ## Operating Boundaries
 
