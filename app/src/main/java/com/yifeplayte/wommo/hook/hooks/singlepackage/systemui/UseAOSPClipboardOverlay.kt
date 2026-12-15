@@ -26,7 +26,8 @@ object UseAOSPClipboardOverlay : BaseHook() {
                         param.thisObject.getFieldOrNullAs<ClipboardManager>("mClipboardManagerForUser")!!
                     }
                     val primaryClipSource =
-                        mClipboardManager.callMethod("getPrimaryClipSource") as String
+                        mClipboardManager.callMethod("getPrimaryClipSource") as? String
+                            ?: return@before
                     val oldList =
                         param.thisObject.javaClass.getStaticFieldOrNullAs<MutableList<String>>("sCtsTestPkgList")!!
                     oldList[0] = primaryClipSource
