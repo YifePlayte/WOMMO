@@ -333,13 +333,15 @@ void WommoRecordVisibleScreenWidth(uint64_t self, uint64_t heap_base) {
 // Dart patch installation
 // ---------------------------------------------------------------------------
 
+// Tagged Dart field loads carry the field offset + 7 in the imm9 slot.
+constexpr uint32_t kFieldImmMask = 0xffe00fffu;
+
 // GestureAnimCalculator.getVisibleScreenWidth is only 16 bytes and shares its
 // body with unrelated Flutter framework getters (RenderLayoutableSliverList.
 // itemWidth, CupertinoDynamicColor.a), so wildcarding its field immediate alone
 // would not be unique.  Locate it through the prologue of its caller
 // _calculateHomeTaskX, whose `bl` at +0x14 targets the getter; the getter's
 // first instruction then yields its field offset.
-constexpr uint32_t kWidthFieldImmMask = 0xffe00fffu;
 constexpr uint32_t kWidthCallerBlOffset = 0x14u;
 constexpr nhk::dart::PatternWord kWidthCallerPattern[] = {
     {0xa9bf79fdu, 0xffffffffu},
@@ -366,14 +368,13 @@ constexpr size_t kWidthCallerPatternLength =
 // The tagged load of the state field is the only word that moves between
 // launcher builds (8.01.03.308 reads #0x8f), so its imm9 is wildcarded; the
 // frame layout around it stays exact so an unrelated function cannot match.
-constexpr uint32_t kCheckNotifyImmMask = 0xffe00fffu;
 constexpr nhk::dart::PatternWord kCheckNotifyPattern[] = {
     {0xa9bf79fdu, 0xffffffffu},
     {0xaa0f03fdu, 0xffffffffu},
     {0xd100a1efu, 0xffffffffu},
     {0xf81f83a1u, 0xffffffffu},
     {0xfc1f03a0u, 0xffffffffu},
-    {0xb8487020u, kCheckNotifyImmMask},
+    {0xb8487020u, kFieldImmMask},
     {0x8b1c8000u, 0xffffffffu},
     {0xf9402370u, 0xffffffffu},
 };
@@ -385,7 +386,6 @@ constexpr size_t kCheckNotifyPatternLength =
 // receiver, so the immediate in word 4 is the field this build stores it in.
 // Only the immediates are wildcarded; the tail (`ldur x1, [x29, #-8]` after the
 // null check) separates it from the two sibling getters that share the prologue.
-constexpr uint32_t kTargetRectFieldMask = 0xffe00fffu;
 constexpr uint32_t kPoolLoadMask = 0xffc0001fu;
 constexpr uint32_t kBranchMask = 0xff00001fu;
 constexpr uint32_t kBranchLinkMask = 0xfc000000u;
@@ -394,7 +394,7 @@ constexpr nhk::dart::PatternWord kTargetRectPattern[] = {
     {0xaa0f03fdu, 0xffffffffu},
     {0xd10081efu, 0xffffffffu},
     {0xf81f03a1u, 0xffffffffu},
-    {0xb84c3020u, kTargetRectFieldMask},
+    {0xb84c3020u, kFieldImmMask},
     {0x8b1c8000u, 0xffffffffu},
     {0xf81f83a0u, 0xffffffffu},
     {0xf95d1370u, kPoolLoadMask},
@@ -422,10 +422,7 @@ bool InstallDartHooks(const dart::Image& image) {
     uint32_t width_caller_matches = 0u;
     if (!dart::FindUniqueMaskedPattern(image, kWidthCallerPattern,
                                        kWidthCallerPatternLength, &width_caller,
-                                       &width_caller_matches) ||
-            !dart::RangeInExecutableSegment(
-                    image, width_caller,
-                    kWidthCallerBlOffset + sizeof(uint32_t))) {
+                                       &width_caller_matches)) {
         WOMMO_RATIO_LOGW("back_home_ratio: width caller pattern rejected "
                    "(matches=%u), keeping stock behavior",
                    width_caller_matches);
@@ -435,11 +432,6 @@ bool InstallDartHooks(const dart::Image& image) {
     memcpy(&width_bl,
            reinterpret_cast<const void*>(width_caller + kWidthCallerBlOffset),
            sizeof(width_bl));
-    if ((width_bl & 0xfc000000u) != 0x94000000u) {
-        WOMMO_RATIO_LOGW("back_home_ratio: width caller bl %#x rejected",
-                   width_bl);
-        return false;
-    }
     int32_t width_bl_imm = static_cast<int32_t>(width_bl & 0x03ffffffu);
     if ((width_bl_imm & 0x02000000) != 0) width_bl_imm -= 0x04000000;
     const uintptr_t width_getter =
@@ -453,29 +445,22 @@ bool InstallDartHooks(const dart::Image& image) {
     uint32_t width_words[4] = {};
     memcpy(width_words, reinterpret_cast<const void*>(width_getter),
            sizeof(width_words));
-    if ((width_words[0] & kWidthFieldImmMask) !=
-                    (0xb8487020u & kWidthFieldImmMask) ||
+    if ((width_words[0] & kFieldImmMask) != (0xb8487020u & kFieldImmMask) ||
             width_words[1] != 0x8b1c8000u ||
             width_words[2] != 0xfc407000u ||
             width_words[3] != 0xd65f03c0u) {
         WOMMO_RATIO_LOGW("back_home_ratio: width getter shape rejected");
         return false;
     }
-    const uint32_t width_imm = (width_words[0] >> 12) & 0x1ffu;
-    if (width_imm < 7u) {
-        WOMMO_RATIO_LOGW("back_home_ratio: width field immediate %#x rejected",
-                   width_imm);
-        return false;
-    }
-    const uint32_t width_field = width_imm - 7u;
-    if (width_field < 0x40u || width_field > 0x400u) {
+    const int32_t width_field =
+            static_cast<int32_t>((width_words[0] >> 12) & 0x1ffu) - 7;
+    if (width_field < 0x40 || width_field > 0x400) {
         WOMMO_RATIO_LOGW("back_home_ratio: width field %#x rejected",
-                   width_field);
+                   static_cast<uint32_t>(width_field));
         return false;
     }
-    __atomic_store_n(&g_calculator_width_offset, width_field,
-                     __ATOMIC_RELEASE);
-    WOMMO_RATIO_LOGW("back_home_ratio: width field at +%#x", width_field);
+    __atomic_store_n(&g_calculator_width_offset,
+                     static_cast<uint32_t>(width_field), __ATOMIC_RELEASE);
 
     uintptr_t check_notify = 0u;
     uint32_t check_matches = 0u;
@@ -531,8 +516,9 @@ bool InstallDartHooks(const dart::Image& image) {
         __atomic_store_n(&g_get_visible_screen_width_original, backup,
                          __ATOMIC_RELEASE);
         WOMMO_RATIO_LOGW("back_home_ratio: width hook at 0x%" PRIxPTR
-                   " (file offset 0x%" PRIxPTR ")",
-                   width_getter, width_getter - image.bias);
+                   " (file offset 0x%" PRIxPTR ", field +%#x)",
+                   width_getter, width_getter - image.bias,
+                   static_cast<uint32_t>(width_field));
     }
 
     if (g_check_and_notify_back_home_original == nullptr) {
