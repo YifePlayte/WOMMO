@@ -26,10 +26,9 @@
 //   * The flying-icon rect of the current frame is the rect of the driver's
 //     flight item: driver[0x4] -> [0x1c].  The rect the flight lands on is the
 //     field popOriginTargetRect returns, and its offset is taken from that
-//     getter's fingerprint because it moved between launcher builds (8.01.02:
-//     0xa4, 8.01.03: 0xbc).  These are the same rects
-//     _getSfCurrentRectOrHeroRect resolves and _updateAnimationProperties paints
-//     every frame.
+//     getter's fingerprint because it moved between launcher builds.  These are
+//     the same rects _getSfCurrentRectOrHeroRect resolves and
+//     _updateAnimationProperties paints every frame.
 //   * GestureAnimCalculator.getVisibleScreenWidth supplies the normalisation
 //     width.  All three values are logical pixels, so the ratio is the legacy
 //     device-width fraction without any pixel-ratio conversion.
@@ -85,10 +84,12 @@ constexpr uint32_t kStateReady = 1u;
 constexpr uint32_t kDriverFlightItemOffset = 0x04u;
 constexpr uint32_t kFlightItemRectOffset = 0x1cu;
 // Filled from the popOriginTargetRect fingerprint at install time; the field
-// moved between launcher builds (8.01.02 reads 0xa4, 8.01.03 reads 0xbc).
+// moved between launcher builds.
 uint32_t g_target_rect_offset = 0u;
-// GestureAnimCalculator.visibleScreenWidth (logical pixels).
-constexpr uint32_t kCalculatorWidthOffset = 0x80u;
+// GestureAnimCalculator.visibleScreenWidth (logical pixels).  Filled from the
+// visible-screen-width getter's `ldur w0, [x1, #imm9]` instruction at install
+// time; the field moved between launcher builds.
+uint32_t g_calculator_width_offset = 0u;
 
 // The rects must come from the frame that notified the maml icons.
 constexpr uint64_t kFrameFreshnessMs = 120u;
@@ -315,8 +316,11 @@ void WommoRecordBackHomeDriver(uint64_t driver, uint64_t heap_base,
 void WommoRecordVisibleScreenWidth(uint64_t self, uint64_t heap_base) {
     uintptr_t config = 0u;
     double width = 0.0;
-    if (!ReadCompressedPointer(static_cast<uintptr_t>(self),
-                               kCalculatorWidthOffset, heap_base, &config) ||
+    const uint32_t width_offset =
+            __atomic_load_n(&g_calculator_width_offset, __ATOMIC_ACQUIRE);
+    if (width_offset == 0u ||
+            !ReadCompressedPointer(static_cast<uintptr_t>(self), width_offset,
+                                   heap_base, &config) ||
             !ReadDouble(config + 7u, &width) ||
             !(width > 100.0 && width < 20000.0)) {
         return;
@@ -329,13 +333,29 @@ void WommoRecordVisibleScreenWidth(uint64_t self, uint64_t heap_base) {
 // Dart patch installation
 // ---------------------------------------------------------------------------
 
-// GestureAnimCalculator.getVisibleScreenWidth:
-//   ldur w0, [x1, #0x87] ; add x0, x0, x28, lsl #32 ; ldur d0, [x0, #7] ; ret
-constexpr uint32_t kVisibleScreenWidthPattern[] = {
-    0xb8487020u, 0x8b1c8000u, 0xfc407000u, 0xd65f03c0u,
+// GestureAnimCalculator.getVisibleScreenWidth is only 16 bytes and shares its
+// body with unrelated Flutter framework getters (RenderLayoutableSliverList.
+// itemWidth, CupertinoDynamicColor.a), so wildcarding its field immediate alone
+// would not be unique.  Locate it through the prologue of its caller
+// _calculateHomeTaskX, whose `bl` at +0x14 targets the getter; the getter's
+// first instruction then yields its field offset.
+constexpr uint32_t kWidthFieldImmMask = 0xffe00fffu;
+constexpr uint32_t kWidthCallerBlOffset = 0x14u;
+constexpr nhk::dart::PatternWord kWidthCallerPattern[] = {
+    {0xa9bf79fdu, 0xffffffffu},
+    {0xaa0f03fdu, 0xffffffffu},
+    {0xd10021efu, 0xffffffffu},
+    {0xaa0103e0u, 0xffffffffu},
+    {0xf81f83a1u, 0xffffffffu},
+    {0x94000000u, 0xfc000000u},
+    {0x4ea01c01u, 0xffffffffu},
+    {0x6e201c00u, 0xffffffffu},
+    {0x1e602020u, 0xffffffffu},
+    {0x540000e0u, 0xff00001fu},
+    {0xf85f83a1u, 0xffffffffu},
 };
-constexpr size_t kVisibleScreenWidthPatternLength =
-        sizeof(kVisibleScreenWidthPattern) / sizeof(uint32_t);
+constexpr size_t kWidthCallerPatternLength =
+        sizeof(kWidthCallerPattern) / sizeof(kWidthCallerPattern[0]);
 
 // FolmeAnimationDriver._checkAndNotifyBackHome:
 //   stp x29, x30, [x15, #-0x10]! ; mov x29, x15 ; sub x15, x15, #0x28
@@ -398,18 +418,64 @@ bool InstallDartHooks(const dart::Image& image) {
         return true;
     }
 
-    uintptr_t width_getter = 0u;
-    uint32_t width_matches = 0u;
-    if (!dart::FindUniqueWordPattern(image, kVisibleScreenWidthPattern,
-                                     kVisibleScreenWidthPatternLength,
-                                     &width_getter, &width_matches) ||
-            !dart::RangeInExecutableSegment(image, width_getter,
-                                            kHookPatchSize)) {
-        WOMMO_RATIO_LOGW("back_home_ratio: screen width pattern rejected "
+    uintptr_t width_caller = 0u;
+    uint32_t width_caller_matches = 0u;
+    if (!dart::FindUniqueMaskedPattern(image, kWidthCallerPattern,
+                                       kWidthCallerPatternLength, &width_caller,
+                                       &width_caller_matches) ||
+            !dart::RangeInExecutableSegment(
+                    image, width_caller,
+                    kWidthCallerBlOffset + sizeof(uint32_t))) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width caller pattern rejected "
                    "(matches=%u), keeping stock behavior",
-                   width_matches);
+                   width_caller_matches);
         return false;
     }
+    uint32_t width_bl = 0u;
+    memcpy(&width_bl,
+           reinterpret_cast<const void*>(width_caller + kWidthCallerBlOffset),
+           sizeof(width_bl));
+    if ((width_bl & 0xfc000000u) != 0x94000000u) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width caller bl %#x rejected",
+                   width_bl);
+        return false;
+    }
+    int32_t width_bl_imm = static_cast<int32_t>(width_bl & 0x03ffffffu);
+    if ((width_bl_imm & 0x02000000) != 0) width_bl_imm -= 0x04000000;
+    const uintptr_t width_getter =
+            width_caller + kWidthCallerBlOffset +
+            static_cast<intptr_t>(width_bl_imm) * 4;
+    if (!dart::RangeInExecutableSegment(image, width_getter,
+                                        kHookPatchSize)) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width getter target rejected");
+        return false;
+    }
+    uint32_t width_words[4] = {};
+    memcpy(width_words, reinterpret_cast<const void*>(width_getter),
+           sizeof(width_words));
+    if ((width_words[0] & kWidthFieldImmMask) !=
+                    (0xb8487020u & kWidthFieldImmMask) ||
+            width_words[1] != 0x8b1c8000u ||
+            width_words[2] != 0xfc407000u ||
+            width_words[3] != 0xd65f03c0u) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width getter shape rejected");
+        return false;
+    }
+    const uint32_t width_imm = (width_words[0] >> 12) & 0x1ffu;
+    if (width_imm < 7u) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width field immediate %#x rejected",
+                   width_imm);
+        return false;
+    }
+    const uint32_t width_field = width_imm - 7u;
+    if (width_field < 0x40u || width_field > 0x400u) {
+        WOMMO_RATIO_LOGW("back_home_ratio: width field %#x rejected",
+                   width_field);
+        return false;
+    }
+    __atomic_store_n(&g_calculator_width_offset, width_field,
+                     __ATOMIC_RELEASE);
+    WOMMO_RATIO_LOGW("back_home_ratio: width field at +%#x", width_field);
 
     uintptr_t check_notify = 0u;
     uint32_t check_matches = 0u;
