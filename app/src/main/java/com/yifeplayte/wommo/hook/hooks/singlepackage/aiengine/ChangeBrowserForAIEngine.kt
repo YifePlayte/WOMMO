@@ -186,9 +186,11 @@ object ChangeBrowserForAIEngine : BaseHook() {
     private fun hookLegacyBrowserJump() {
         dexKitBridge.findMethod {
             matcher {
+                // Anchor on literal extras, not the browser package: newer builds hold the
+                // package in a static field and no longer match a literal query.
                 usingStrings = listOf(
                     "clipboard_open",
-                    "com.android.browser"
+                    "open_source"
                 )
             }
         }.map { it.getMethodInstance() }.createHooks {
@@ -404,12 +406,13 @@ object ChangeBrowserForAIEngine : BaseHook() {
     }
 
     // The agent generation builds the cue intent in a new jump method; reuse the legacy jump body.
+    // 4.13.x holds the browser package in a static field, so anchor on the two literal extras.
     private fun hookAgentCopyDirectData() {
         dexKitBridge.findMethod {
             matcher {
                 usingStrings = listOf(
                     "clipboard_open",
-                    "com.android.browser"
+                    "open_source"
                 )
             }
         }.map { it.getMethodInstance() }
